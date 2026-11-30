@@ -1,0 +1,29 @@
+{
+  "name": "super-team-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "api": "node backend/servidor.js",
+    "build": "vite build",
+    "test": "node --test backend/seguranca.test.js backend/clienteApi.test.js",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "multer": "^2.0.2",
+    "mysql2": "^3.14.1",
+    "nodemailer": "^10.6.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.2",
+    "sanitize-html": "^2.18.2"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}
