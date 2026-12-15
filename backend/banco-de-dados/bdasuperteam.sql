@@ -50,6 +50,18 @@ CREATE TABLE `artigo_blog` (
 -- Despejando dados para a tabela `artigo_blog`
 --
 
+INSERT INTO `artigo_blog` (`id_artigo`, `id_autor_adm`, `id_categoria`, `titulo`, `slug`, `resumo`, `conteudo`, `status`, `data_criacao`, `data_publicacao`) VALUES
+(1, 1, 1, 'Acessibilidade começa nas pequenas escolhas', 'acessibilidade-comeca-nas-pequenas-escolhas', 'Como adaptar espaços, mensagens e rotinas para ampliar a participação.', '<p>A acessibilidade cotidiana envolve atitudes simples que ajudam cada pessoa a participar com autonomia.</p><p>Observe o ambiente, ofereça informações claras e permita diferentes formas de comunicação.</p>', 'PUBLICADO', '2026-12-01 10:00:00', '2026-12-01 10:00:00'),
+(2, 1, 2, 'Conhecendo seus limites com respeito', 'conhecendo-seus-limites-com-respeito', 'Autoconhecimento para reconhecer energia, necessidades e pausas.', '<p>Reconhecer limites não é fraqueza. É uma forma de cuidar da saúde emocional e preservar energia.</p><p>Registrar momentos de maior conforto pode ajudar a planejar a semana.</p>', 'PUBLICADO', '2026-12-02 10:00:00', '2026-12-02 10:00:00'),
+(3, 1, 3, 'Uma comunidade construída com acolhimento', 'uma-comunidade-construida-com-acolhimento', 'A importância de relações claras, gentis e previsíveis.', '<p>Comunidades acolhedoras oferecem previsibilidade, respeito e espaço para diferentes formas de participação.</p>', 'PUBLICADO', '2026-12-03 10:00:00', '2026-12-03 10:00:00'),
+(4, 1, 4, 'Rotina adulta: planejamento que funciona', 'rotina-adulta-planejamento-que-funciona', 'Estratégias práticas para organizar tarefas, compromissos e descanso.', '<p>Uma rotina funcional deve ser simples, visual e flexível.</p><p>Separe tarefas por prioridade e reserve tempo para recuperação.</p>', 'PUBLICADO', '2026-12-04 10:00:00', '2026-12-04 10:00:00'),
+(5, 1, 1, 'Comunicação acessível em eventos', 'comunicacao-acessivel-em-eventos', 'Informações claras ajudam pessoas a participar com segurança.', '<p>Eventos acessíveis apresentam horários, formato, localização e regras antes do encontro.</p>', 'PUBLICADO', '2026-12-05 10:00:00', '2026-12-05 10:00:00'),
+(6, 1, 2, 'Identificando gatilhos sensoriais', 'identificando-gatilhos-sensoriais', 'Como observar e registrar respostas a sons, luzes e ambientes.', '<p>Registrar gatilhos ajuda a preparar estratégias e comunicar necessidades com mais clareza.</p>', 'PUBLICADO', '2026-12-06 10:00:00', '2026-12-06 10:00:00'),
+(7, 1, 3, 'Trocas respeitosas na comunidade', 'trocas-respeitosas-na-comunidade', 'Orientações para conversar sem julgamento e preservar privacidade.', '<p>Escutar sem interromper, pedir consentimento e respeitar diferentes opiniões fortalece a comunidade.</p>', 'PUBLICADO', '2026-12-07 10:00:00', '2026-12-07 10:00:00'),
+(8, 1, 4, 'Trabalho e autonomia na vida adulta', 'trabalho-e-autonomia-na-vida-adulta', 'Planejamento para conciliar emprego, descanso e objetivos pessoais.', '<p>Autonomia cresce quando expectativas são claras e o ambiente permite ajustes possíveis.</p>', 'PUBLICADO', '2026-12-08 10:00:00', '2026-12-08 10:00:00'),
+(9, 1, 1, 'Ambientes com menos sobrecarga', 'ambientes-com-menos-sobrecarga', 'Dicas para reduzir estímulos e facilitar a permanência em espaços.', '<p>Iluminação adequada, silêncio possível e informações visuais tornam ambientes mais previsíveis.</p>', 'PUBLICADO', '2026-12-09 10:00:00', '2026-12-09 10:00:00'),
+(10, 1, 4, 'Pausas estratégicas ao longo do dia', 'pausas-estrategicas-ao-longo-do-dia', 'Como inserir momentos de recuperação em uma rotina movimentada.', '<p>Pausas curtas podem evitar sobrecarga e melhorar a concentração durante o dia.</p>', 'PUBLICADO', '2026-12-10 10:00:00', '2026-12-10 10:00:00');
+
 
 -- --------------------------------------------------------
 
@@ -112,7 +124,37 @@ INSERT INTO `categoria` (`id_categoria`, `escopo`, `nome`, `data_criacao`) VALUE
 (7, 'DISCUSSAO', 'Mercado de Trabalho', '2026-11-29 23:00:15'),
 (8, 'DISCUSSAO', 'Relacionamentos', '2026-11-29 23:00:15'),
 (9, 'DISCUSSAO', 'Sensibilidade Sensorial', '2026-11-29 23:00:15'),
-(10, 'EVENTO', 'Encontros', '2026-11-29 23:00:15');
+(10, 'EVENTO', 'Encontros', '2026-11-29 23:00:15'),
+(11, 'DISCUSSAO', 'Vida independente', '2026-12-01 10:00:00'),
+(12, 'DISCUSSAO', 'Saúde e bem-estar', '2026-12-01 10:00:00'),
+(13, 'DISCUSSAO', 'Finanças pessoais', '2026-12-01 10:00:00'),
+(14, 'DISCUSSAO', 'Moradia e convivência', '2026-12-01 10:00:00'),
+(15, 'DISCUSSAO', 'Transporte e mobilidade', '2026-12-01 10:00:00'),
+(16, 'DISCUSSAO', 'Tecnologia assistiva', '2026-12-01 10:00:00'),
+(17, 'DISCUSSAO', 'Estudos e aprendizagem', '2026-12-01 10:00:00'),
+(18, 'DISCUSSAO', 'Lazer e hobbies', '2026-12-01 10:00:00'),
+(19, 'DISCUSSAO', 'Família e apoio', '2026-12-01 10:00:00'),
+(20, 'DISCUSSAO', 'Rotinas e organização', '2026-12-01 10:00:00'),
+(21, 'DISCUSSAO', 'Comunicação e expressão', '2026-12-01 10:00:00'),
+(22, 'DISCUSSAO', 'Ansiedade e acolhimento', '2026-12-01 10:00:00'),
+(23, 'DISCUSSAO', 'Alimentação e hábitos', '2026-12-01 10:00:00'),
+(24, 'DISCUSSAO', 'Sono e descanso', '2026-12-01 10:00:00'),
+(25, 'DISCUSSAO', 'Viagens e passeios', '2026-12-01 10:00:00'),
+(26, 'DISCUSSAO', 'Arte e criatividade', '2026-12-01 10:00:00'),
+(27, 'DISCUSSAO', 'Esportes e movimento', '2026-12-01 10:00:00'),
+(28, 'DISCUSSAO', 'Voluntariado e participação', '2026-12-01 10:00:00'),
+(29, 'DISCUSSAO', 'Direitos e cidadania', '2026-12-01 10:00:00'),
+(30, 'DISCUSSAO', 'Novas experiências', '2026-12-01 10:00:00'),
+(31, 'EVENTO', 'Palestras', '2026-12-01 10:00:00'),
+(32, 'EVENTO', 'Oficinas', '2026-12-01 10:00:00'),
+(33, 'EVENTO', 'Rodas de conversa', '2026-12-01 10:00:00'),
+(34, 'EVENTO', 'Atividades sociais', '2026-12-01 10:00:00'),
+(35, 'EVENTO', 'Bem-estar', '2026-12-01 10:00:00'),
+(36, 'EVENTO', 'Autonomia', '2026-12-01 10:00:00'),
+(37, 'EVENTO', 'Mercado de trabalho', '2026-12-01 10:00:00'),
+(38, 'EVENTO', 'Tecnologia', '2026-12-01 10:00:00'),
+(39, 'EVENTO', 'Arte e cultura', '2026-12-01 10:00:00'),
+(40, 'EVENTO', 'Sensibilidade sensorial', '2026-12-01 10:00:00');
 
 -- --------------------------------------------------------
 
@@ -204,6 +246,28 @@ CREATE TABLE `discussao_forum` (
 --
 -- Despejando dados para a tabela `discussao_forum`
 --
+
+INSERT INTO `discussao_forum` (`id_discussao`, `id_usuario`, `id_categoria`, `titulo`, `conteudo`, `status`, `data_criacao`) VALUES
+(1, 2, 11, 'Como vocês organizam a vida independente?', 'Quais estratégias ajudam a cuidar da casa, das tarefas e dos compromissos sem perder o ritmo?', 'ATIVA', '2026-12-01 11:00:00'),
+(2, 3, 12, 'O que ajuda no cuidado com a saúde?', 'Compartilhe hábitos, recursos ou formas de pedir apoio para manter o bem-estar.', 'ATIVA', '2026-12-02 11:00:00'),
+(3, 4, 13, 'Planejamento financeiro para iniciantes', 'Como vocês começam a organizar contas, gastos e objetivos sem ficar sobrecarregados?', 'ATIVA', '2026-12-03 11:00:00'),
+(4, 5, 14, 'Moradia: convivência e espaço pessoal', 'Quais combinações ajudam a equilibrar convivência, privacidade e previsibilidade?', 'ATIVA', '2026-12-04 11:00:00'),
+(5, 6, 15, 'Transporte público com menos estresse', 'Que informações, horários ou rotinas tornam o deslocamento mais tranquilo?', 'ATIVA', '2026-12-05 11:00:00'),
+(6, 7, 16, 'Tecnologias que apoiam a autonomia', 'Quais aplicativos, alarmes ou recursos digitais funcionam bem para vocês?', 'ATIVA', '2026-12-06 11:00:00'),
+(7, 8, 17, 'Como estudar em ritmo próprio?', 'Compartilhe métodos para aprender, revisar conteúdos e fazer pausas de forma sustentável.', 'ATIVA', '2026-12-07 11:00:00'),
+(8, 9, 18, 'Hobbies que ajudam a desacelerar', 'Quais atividades favoritas trazem prazer sem exigir muita energia social?', 'ATIVA', '2026-12-08 11:00:00'),
+(9, 10, 19, 'Quando pedir apoio da família?', 'Como vocês comunicam necessidades e combinam limites com familiares?', 'ATIVA', '2026-12-09 11:00:00'),
+(10, 11, 20, 'Rotinas visuais que realmente funcionam', 'Vocês usam listas, calendários ou outros recursos para organizar o dia?', 'ATIVA', '2026-12-10 11:00:00'),
+(11, 12, 21, 'Formas diferentes de se comunicar', 'Quais maneiras de expressão ajudam em conversas difíceis ou no dia a dia?', 'ATIVA', '2026-12-11 11:00:00'),
+(12, 13, 22, 'Estratégias de acolhimento em dias ansiosos', 'O que ajuda a reduzir a ansiedade e manter um ambiente seguro?', 'ATIVA', '2026-12-12 11:00:00'),
+(13, 2, 23, 'Hábitos alimentares e flexibilidade', 'Como vocês lidam com rotinas alimentares, novas receitas e mudanças de cardápio?', 'ATIVA', '2026-12-13 11:00:00'),
+(14, 3, 24, 'Sono: criando uma rotina de descanso', 'Quais sinais e hábitos ajudam a preparar o corpo para dormir melhor?', 'ATIVA', '2026-12-14 11:00:00'),
+(15, 4, 25, 'Viagens com previsibilidade', 'Como planejar transporte, horários e pausas para uma viagem mais tranquila?', 'ATIVA', '2026-12-15 11:00:00'),
+(16, 5, 26, 'Criatividade em formas diferentes', 'Que tipos de arte, escrita ou criação permitem expressão sem pressão?', 'ATIVA', '2026-12-16 11:00:00'),
+(17, 6, 27, 'Movimento no ritmo de cada pessoa', 'Quais atividades físicas são confortáveis e sustentáveis para vocês?', 'ATIVA', '2026-12-17 11:00:00'),
+(18, 7, 28, 'Participação voluntária na comunidade', 'Como contribuir com ações sem comprometer energia e limites pessoais?', 'ATIVA', '2026-12-18 11:00:00'),
+(19, 8, 29, 'Direitos e acesso a informações', 'Onde vocês procuram informações confiáveis sobre direitos e serviços?', 'ATIVA', '2026-12-19 11:00:00'),
+(20, 9, 30, 'Primeira vez em uma nova experiência', 'Como vocês se preparam para conhecer um lugar, atividade ou grupo novo?', 'ATIVA', '2026-12-20 11:00:00');
 
 
 -- --------------------------------------------------------
@@ -373,6 +437,26 @@ CREATE TABLE `palestra_evento` (
 -- Despejando dados para a tabela `palestra_evento`
 --
 
+INSERT INTO `palestra_evento` (`id_evento`, `titulo`, `id_categoria`, `descricao`, `modalidade`, `requer_aprovacao`, `data_hora`, `capacidade_maxima`, `local_nome`, `cep`, `logradouro`, `numero`, `complemento`, `bairro`, `cidade`, `uf`, `link_acesso_gravacao`, `status`) VALUES
+(1, 'Encontro de acolhimento e convivência', 10, 'Um encontro presencial para conversa, apresentação e integração.', 'PRESENCIAL', 0, '2027-01-20 19:00:00', 35, 'Centro Comunitário Super TEAM', '19015020', 'Rua Dona Leocrizia', '155', NULL, 'Jardim Planalto', 'Presidente Prudente', 'SP', NULL, 'AGENDADO'),
+(2, 'Palestra sobre autonomia na vida adulta', 10, 'Discussão sobre planejamento, escolhas e apoio na rotina adulta.', 'ONLINE', 0, '2027-02-10 20:00:00', 80, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'https://meet.example.com/autonomia-adulta', 'AGENDADO'),
+(3, 'Oficina de comunicação acessível', 10, 'Prática para criar mensagens claras e ambientes mais inclusivos.', 'PRESENCIAL', 1, '2027-03-15 18:30:00', 25, 'Espaço Cultural da Região', '19015030', 'Rua José Bongiovani', '900', NULL, 'Centro', 'Presidente Prudente', 'SP', NULL, 'AGENDADO'),
+(4, 'Grupo de troca sobre trabalho', 10, 'Conversas sobre carreira, entrevistas e experiências no mercado de trabalho.', 'HIBRIDO', 0, '2027-04-12 19:00:00', 50, 'Centro de Apoio Super TEAM', '19015020', 'Rua Dona Leocrizia', '155', NULL, 'Jardim Planalto', 'Presidente Prudente', 'SP', 'https://meet.example.com/trabalho', 'AGENDADO'),
+(5, 'Roda de conversa sobre sensibilidade sensorial', 10, 'Compartilhamento de estratégias para ambientes com diferentes estímulos.', 'PRESENCIAL', 0, '2027-05-08 14:00:00', 30, 'Centro Comunitário Super TEAM', '19015020', 'Rua Dona Leocrizia', '155', NULL, 'Jardim Planalto', 'Presidente Prudente', 'SP', NULL, 'AGENDADO'),
+(6, 'Semana de planejamento pessoal', 10, 'Oficina visual para organizar metas, tarefas e momentos de descanso.', 'ONLINE', 0, '2027-06-05 19:30:00', 60, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'https://meet.example.com/planejamento', 'AGENDADO'),
+(7, 'Encontro sobre relacionamentos e limites', 10, 'Discussão acolhedora sobre comunicação, consentimento e limites.', 'PRESENCIAL', 1, '2027-07-17 18:00:00', 40, 'Espaço Cultural da Região', '19015030', 'Rua José Bongiovani', '900', NULL, 'Centro', 'Presidente Prudente', 'SP', NULL, 'AGENDADO'),
+(8, 'Palestra sobre tecnologia assistiva', 10, 'Apresentação de recursos digitais que apoiam a autonomia.', 'ONLINE', 0, '2027-08-14 20:00:00', 100, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'https://meet.example.com/tecnologia', 'AGENDADO'),
+(9, 'Encontro de integração da comunidade', 10, 'Atividades leves para conhecer pessoas e fortalecer vínculos.', 'PRESENCIAL', 0, '2026-11-15 15:00:00', 40, 'Centro Comunitário Super TEAM', '19015020', 'Rua Dona Leocrizia', '155', NULL, 'Jardim Planalto', 'Presidente Prudente', 'SP', 'https://example.com/gravacao-integracao', 'REALIZADO'),
+(10, 'Oficina de habilidades para entrevistas', 10, 'Prática de apresentação pessoal, preparação e comunicação em entrevistas.', 'ONLINE', 0, '2026-10-10 19:00:00', 70, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'https://example.com/gravacao-entrevistas', 'REALIZADO'),
+(11, 'Palestra sobre comunicação não violenta', 10, 'Conteúdo anterior sobre comunicação clara, respeito e limites.', 'ONLINE', 0, '2026-09-12 19:00:00', 80, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'https://example.com/gravacao-comunicacao', 'REALIZADO'),
+(12, 'Oficina de rotina e organização', 10, 'Conteúdo anterior com estratégias visuais para planejar o dia.', 'ONLINE', 0, '2026-08-22 18:30:00', 60, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'https://example.com/gravacao-organizacao', 'REALIZADO'),
+(13, 'Encontro sobre saúde emocional', 10, 'Conteúdo anterior sobre autocuidado, apoio e reconhecimento de limites.', 'PRESENCIAL', 0, '2026-07-18 14:00:00', 40, 'Centro Comunitário Super TEAM', '19015020', 'Rua Dona Leocrizia', '155', NULL, 'Jardim Planalto', 'Presidente Prudente', 'SP', 'https://example.com/gravacao-saude-emocional', 'REALIZADO'),
+(14, 'Palestra sobre direitos e cidadania', 10, 'Conteúdo anterior com orientações sobre direitos, serviços e acesso à informação.', 'ONLINE', 0, '2026-06-20 19:30:00', 90, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'https://example.com/gravacao-direitos', 'REALIZADO'),
+(15, 'Oficina de criatividade e expressão', 10, 'Conteúdo anterior com formas diferentes de criar, comunicar e compartilhar.', 'PRESENCIAL', 0, '2026-05-14 15:00:00', 35, 'Espaço Cultural da Região', '19015030', 'Rua José Bongiovani', '900', NULL, 'Centro', 'Presidente Prudente', 'SP', 'https://example.com/gravacao-criatividade', 'REALIZADO'),
+(16, 'Encontro sobre convivência e amizade', 10, 'Conteúdo anterior sobre vínculos, respeito e convivência em comunidade.', 'PRESENCIAL', 0, '2026-04-11 14:30:00', 45, 'Centro Comunitário Super TEAM', '19015020', 'Rua Dona Leocrizia', '155', NULL, 'Jardim Planalto', 'Presidente Prudente', 'SP', 'https://example.com/gravacao-convivencia', 'REALIZADO'),
+(17, 'Palestra sobre autonomia no transporte', 10, 'Conteúdo anterior sobre planejamento de deslocamentos e previsibilidade.', 'ONLINE', 0, '2026-03-21 19:00:00', 75, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'https://example.com/gravacao-transporte', 'REALIZADO'),
+(18, 'Oficina de preparação para entrevistas', 10, 'Conteúdo anterior com prática de apresentação e comunicação profissional.', 'HIBRIDO', 0, '2026-02-15 18:00:00', 50, 'Centro de Apoio Super TEAM', '19015020', 'Rua Dona Leocrizia', '155', NULL, 'Jardim Planalto', 'Presidente Prudente', 'SP', 'https://example.com/gravacao-entrevistas-2', 'REALIZADO');
+
 
 -- --------------------------------------------------------
 
@@ -384,6 +468,8 @@ CREATE TABLE `perfil_membro` (
   `id_usuario` int(11) NOT NULL,
   `biografia` text DEFAULT NULL,
   `faixa_etaria` enum('16-17','18-24','25-34','35-44','45-59','60+') NOT NULL,
+  `data_nascimento` date DEFAULT NULL,
+  `genero` enum('HOMEM','MULHER','OUTRO','NAO_INFORMADO') NOT NULL DEFAULT 'NAO_INFORMADO',
   `cidade` varchar(100) NOT NULL,
   `uf` char(2) NOT NULL,
   `telefone` varchar(20) DEFAULT NULL,
@@ -399,10 +485,22 @@ CREATE TABLE `perfil_membro` (
 -- Despejando dados para a tabela `perfil_membro`
 --
 
-INSERT INTO `perfil_membro` (`id_usuario`, `biografia`, `faixa_etaria`, `cidade`, `uf`, `telefone`, `estado_relacionamento`, `nivel_suporte`, `interesses`, `visibilidade`, `foto_perfil_chave`, `data_atualizacao`) VALUES
-(1, 'Conta administrativa e moderação da comunidade.', '25-34', 'Presidente Prudente', 'SP', '18999990001', 'NAO_INFORMADO', 'NAO_INFORMADO', '[\"Gestão de Comunidade\", \"Acessibilidade\"]', 'APENAS_MEMBROS', NULL, '2026-11-29 20:20:13'),
-(2, 'Desenvolvedor, apaixonado por jogos de estratégia e tecnologia.', '18-24', 'Presidente Prudente', 'SP', '18999990002', 'SOLTEIRO', 'NIVEL_1', '[\"Programação\", \"Jogos\", \"Música\"]', 'APENAS_MEMBROS', NULL, '2026-11-29 20:20:13'),
-(3, 'Ilustradora digital, leitora assídua e interessada em troca de experiências.', '25-34', 'São Paulo', 'SP', '11999990003', 'NAMORANDO', 'NIVEL_1', '[\"Arte\", \"Leitura\", \"Cinema\"]', 'PUBLICO', NULL, '2026-11-29 20:20:13');
+INSERT INTO `perfil_membro` (`id_usuario`, `biografia`, `faixa_etaria`, `genero`, `cidade`, `uf`, `telefone`, `estado_relacionamento`, `nivel_suporte`, `interesses`, `visibilidade`, `foto_perfil_chave`, `data_atualizacao`) VALUES
+(1, 'Conta administrativa e moderação da comunidade.', '25-34', 'NAO_INFORMADO', 'Presidente Prudente', 'SP', '18999990001', 'NAO_INFORMADO', 'NAO_INFORMADO', '[\"Gestão de Comunidade\", \"Acessibilidade\"]', 'APENAS_MEMBROS', NULL, '2026-11-29 20:20:13'),
+(2, 'Desenvolvedor, apaixonado por jogos de estratégia e tecnologia.', '18-24', 'NAO_INFORMADO', 'Presidente Prudente', 'SP', '18999990002', 'SOLTEIRO', 'NIVEL_1', '[\"Programação\", \"Jogos\", \"Música\"]', 'APENAS_MEMBROS', NULL, '2026-11-29 20:20:13'),
+(3, 'Ilustradora digital, leitora assídua e interessada em troca de experiências.', '25-34', 'NAO_INFORMADO', 'São Paulo', 'SP', '11999990003', 'NAMORANDO', 'NIVEL_1', '[\"Arte\", \"Leitura\", \"Cinema\"]', 'PUBLICO', NULL, '2026-11-29 20:20:13');
+
+INSERT INTO `perfil_membro` (`id_usuario`, `biografia`, `faixa_etaria`, `data_nascimento`, `genero`, `cidade`, `uf`, `telefone`, `estado_relacionamento`, `nivel_suporte`, `interesses`, `visibilidade`, `foto_perfil_chave`, `data_atualizacao`) VALUES
+(4, 'Gosto de leitura, artes e encontros tranquilos.', '25-34', '1998-04-12', 'MULHER', 'Presidente Prudente', 'SP', '18991000004', 'SOLTEIRO', 'NIVEL_1', '[\"Leitura\", \"Arte\", \"Comunidade\"]', 'APENAS_MEMBROS', NULL, '2026-12-01 09:00:00'),
+(5, 'Interessado em tecnologia, música e novas amizades.', '35-44', '1989-08-21', 'HOMEM', 'Presidente Prudente', 'SP', '18991000005', 'NAMORANDO', 'NIVEL_2', '[\"Tecnologia\", \"Música\", \"Jogos\"]', 'APENAS_MEMBROS', NULL, '2026-12-02 09:00:00'),
+(6, 'Acredito em ambientes acolhedores e comunicação clara.', '25-34', '1997-02-15', 'MULHER', 'São Paulo', 'SP', '11991000006', 'NAO_INFORMADO', 'NIVEL_1', '[\"Acessibilidade\", \"Comunidade\", \"Cinema\"]', 'PUBLICO', NULL, '2026-12-03 09:00:00'),
+(7, 'Procuro desenvolver autonomia e compartilhar experiências.', '18-24', '2002-11-03', 'HOMEM', 'Campinas', 'SP', '19991000007', 'SOLTEIRO', 'NIVEL_3', '[\"Autonomia\", \"Esportes\", \"Tecnologia\"]', 'APENAS_MEMBROS', NULL, '2026-12-04 09:00:00'),
+(8, 'Adoro café, livros e conversas sobre vida adulta.', '45-59', '1978-06-27', 'MULHER', 'Presidente Prudente', 'SP', '18991000008', 'CASADO', 'NIVEL_1', '[\"Leitura\", \"Café\", \"Bem-estar\"]', 'APENAS_MEMBROS', NULL, '2026-12-05 09:00:00'),
+(9, 'Gosto de programação, ciência e trabalho em equipe.', '25-34', '1995-09-18', 'HOMEM', 'Ribeirão Preto', 'SP', '16991000009', 'SOLTEIRO', 'NIVEL_2', '[\"Programação\", \"Ciência\", \"Mercado de Trabalho\"]', 'APENAS_MEMBROS', NULL, '2026-12-06 09:00:00'),
+(10, 'Busco redes de apoio e atividades culturais.', '35-44', '1987-01-30', 'MULHER', 'Bauru', 'SP', '14991000010', 'NAO_INFORMADO', 'NIVEL_1', '[\"Cultura\", \"Arte\", \"Relacionamentos\"]', 'PUBLICO', NULL, '2026-12-07 09:00:00'),
+(11, 'Interesso-me por jogos, fotografia e novas habilidades.', '18-24', '2004-05-09', 'HOMEM', 'Presidente Prudente', 'SP', '18991000011', 'SOLTEIRO', 'NIVEL_2', '[\"Jogos\", \"Fotografia\", \"Aprendizagem\"]', 'APENAS_MEMBROS', NULL, '2026-12-08 09:00:00'),
+(12, 'Valoriza rotina previsível, natureza e convivência.', '25-34', '1996-12-14', 'MULHER', 'São José do Rio Preto', 'SP', '17991000012', 'NAMORANDO', 'NIVEL_1', '[\"Natureza\", \"Bem-estar\", \"Comunidade\"]', 'APENAS_MEMBROS', NULL, '2026-12-09 09:00:00'),
+(13, 'Curioso por ciência, cinema e acessibilidade digital.', '35-44', '1988-07-07', 'OUTRO', 'Presidente Prudente', 'SP', '18991000013', 'NAO_INFORMADO', 'NIVEL_3', '[\"Ciência\", \"Cinema\", \"Acessibilidade\"]', 'APENAS_MEMBROS', NULL, '2026-12-10 09:00:00');
 
 -- --------------------------------------------------------
 
@@ -504,9 +602,21 @@ CREATE TABLE `usuario` (
 --
 
 INSERT INTO `usuario` (`id_usuario`, `nome`, `nome_social`, `email`, `senha_hash`, `papel`, `status_conta`, `email_verificado`, `token_verificacao`, `token_expira_em`, `data_criacao`, `data_atualizacao`) VALUES
-(1, 'Administrador SuperTeam', NULL, 'admin@superteam.org.br', 'D*+p4KtZrh#QPB3Y&SUOt9|x6o7l0t8', 'ADMIN', 'ATIVO', 1, NULL, NULL, '2026-11-29 20:20:13', '2026-11-29 20:20:13'),
+(1, 'Administrador SuperTeam', NULL, 'superteamsilviosantos@gmail.com', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'ADMIN', 'ATIVO', 1, NULL, NULL, '2026-11-29 20:20:13', '2026-11-29 20:20:13'),
 (2, 'Lucas Andrade', NULL, 'lucas.membro@superteam.org.br', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-11-29 20:20:13', '2026-11-29 20:20:13'),
 (3, 'Mariana Costa', 'Mari Costa', 'mariana.membro@superteam.org.br', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-11-29 20:20:13', '2026-11-29 20:20:13');
+
+INSERT INTO `usuario` (`id_usuario`, `nome`, `nome_social`, `email`, `senha_hash`, `papel`, `status_conta`, `email_verificado`, `token_verificacao`, `token_expira_em`, `data_criacao`, `data_atualizacao`) VALUES
+(4, 'Ana Beatriz Lima', 'Bia Lima', 'ana.lima@superteam.test', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+(5, 'Carlos Eduardo Souza', NULL, 'carlos.souza@superteam.test', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-12-02 09:00:00', '2026-12-02 09:00:00'),
+(6, 'Fernanda Oliveira', 'Fê Oliveira', 'fernanda.oliveira@superteam.test', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-12-03 09:00:00', '2026-12-03 09:00:00'),
+(7, 'Gabriel Santos', NULL, 'gabriel.santos@superteam.test', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-12-04 09:00:00', '2026-12-04 09:00:00'),
+(8, 'Juliana Pereira', 'Ju Pereira', 'juliana.pereira@superteam.test', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-12-05 09:00:00', '2026-12-05 09:00:00'),
+(9, 'Mateus Rodrigues', NULL, 'mateus.rodrigues@superteam.test', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-12-06 09:00:00', '2026-12-06 09:00:00'),
+(10, 'Paula Martins', NULL, 'paula.martins@superteam.test', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-12-07 09:00:00', '2026-12-07 09:00:00'),
+(11, 'Rafael Almeida', NULL, 'rafael.almeida@superteam.test', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-12-08 09:00:00', '2026-12-08 09:00:00'),
+(12, 'Renata Campos', NULL, 'renata.campos@superteam.test', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-12-09 09:00:00', '2026-12-09 09:00:00'),
+(13, 'Thiago Ferreira', NULL, 'thiago.ferreira@superteam.test', 'scrypt$16384$8$1$517388d68b6d9f3cd628eb9db40799bc$e08f0d7c412c11d85418e8934c3b5b2da6af2a17da71c596ae7283e2746da84e62e6dad24cff87be94a976952690a51d48e98a84a1c7e8f0e1ad792072975821', 'MEMBRO', 'ATIVO', 1, NULL, NULL, '2026-12-10 09:00:00', '2026-12-10 09:00:00');
 
 --
 -- Índices para tabelas despejadas
@@ -702,7 +812,7 @@ ALTER TABLE `usuario`
 -- AUTO_INCREMENT de tabela `artigo_blog`
 --
 ALTER TABLE `artigo_blog`
-  MODIFY `id_artigo` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+  MODIFY `id_artigo` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT de tabela `candidatura`
@@ -714,7 +824,7 @@ ALTER TABLE `candidatura`
 -- AUTO_INCREMENT de tabela `categoria`
 --
 ALTER TABLE `categoria`
-  MODIFY `id_categoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id_categoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
 -- AUTO_INCREMENT de tabela `comentario_blog`
@@ -738,7 +848,7 @@ ALTER TABLE `denuncia`
 -- AUTO_INCREMENT de tabela `discussao_forum`
 --
 ALTER TABLE `discussao_forum`
-  MODIFY `id_discussao` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+  MODIFY `id_discussao` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT de tabela `fila_tarefa`
@@ -786,7 +896,7 @@ ALTER TABLE `notificacao_denuncia`
 -- AUTO_INCREMENT de tabela `palestra_evento`
 --
 ALTER TABLE `palestra_evento`
-  MODIFY `id_evento` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+  MODIFY `id_evento` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT de tabela `registro_auditoria`
@@ -804,7 +914,7 @@ ALTER TABLE `resposta_forum`
 -- AUTO_INCREMENT de tabela `usuario`
 --
 ALTER TABLE `usuario`
-  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- Restrições para tabelas despejadas

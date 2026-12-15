@@ -7,7 +7,7 @@
     "dev": "vite",
     "api": "node backend/src/servidor.js",
     "build": "vite build",
-    "test": "node --test backend/tests/seguranca.test.js backend/tests/clienteApi.test.js backend/tests/politicaAcessoEvento.test.js backend/tests/correio.test.js backend/tests/textoFormatado.test.js",
+    "test": "node --test backend/tests/seguranca.test.js backend/tests/clienteApi.test.js backend/tests/politicaAcessoEvento.test.js backend/tests/correio.test.js backend/tests/textoFormatado.test.js backend/tests/dataNascimento.test.js",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -16,6 +16,7 @@
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
     "express-rate-limit": "^7.5.0",
+    "jspdf": "^4.2.1",
     "multer": "^2.0.2",
     "mysql2": "^3.26.6",
     "nodemailer": "^10.6.1",

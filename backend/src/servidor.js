@@ -26,6 +26,7 @@ import {
 import { tratamentoErrosApi } from './middlewares/tratamentoErrosApi.js';
 import { linkAcessoEventoVisivel } from './dominio/politicaAcessoEvento.js';
 import { sanitizarTextoFormatado } from './dominio/textoFormatado.js';
+import { calcularIdade, interpretarDataNascimento } from './dominio/dataNascimento.js';
 import {
     excluirArquivo,
     garantirPastaArmazenamento,
@@ -708,7 +709,8 @@ api.post('/applications/verification/request', limitadorVerificacaoCandidatura, 
     const sobrenome = exigirTexto(req.body?.lastName, 1, 100, 'Sobrenome');
     const email = String(req.body?.email || '').trim().toLowerCase();
     const senha = String(req.body?.password || '');
-    const idade = Number(req.body?.age);
+    const dataNascimentoTexto = String(req.body?.birthDate || '').trim();
+    const genero = String(req.body?.gender || '').trim();
     const cidade = exigirTexto(req.body?.city, 2, 100, 'Cidade');
     const uf = exigirTexto(req.body?.uf, 2, 2, 'Estado').toUpperCase();
     const nivelSuporte = nivelSuporteParaBanco(req.body?.supportLevel);
@@ -719,9 +721,18 @@ api.post('/applications/verification/request', limitadorVerificacaoCandidatura, 
     if (!senhaForte(senha)) {
         throw erroHttp(422, 'A senha deve ter no mínimo 8 caracteres e incluir letra maiúscula, minúscula, número e caractere especial.');
     }
-    if (!Number.isInteger(idade) || idade < 16 || idade > 120) {
+    if (!['HOMEM', 'MULHER', 'OUTRO', 'NAO_INFORMADO'].includes(genero)) {
+        throw erroHttp(422, 'Selecione uma opção de gênero válida.');
+    }
+    const dataNascimento = interpretarDataNascimento(dataNascimentoTexto);
+    if (!dataNascimento) {
+        throw erroHttp(422, 'Informe uma data de nascimento válida.');
+    }
+    const idade = calcularIdade(dataNascimento);
+    if (idade < 16) {
         throw erroHttp(422, 'A comunidade recebe candidaturas a partir de 16 anos.');
     }
+    if (idade > 120) throw erroHttp(422, 'Informe uma data de nascimento válida.');
     if (req.body?.consent !== 'on') throw erroHttp(422, 'É necessário confirmar a leitura do aviso de privacidade.');
     if (!req.file) throw erroHttp(422, 'Selecione um laudo em PDF, JPG ou PNG.');
     validarConteudoArquivo(req.file.buffer, req.file.mimetype);
@@ -791,9 +802,9 @@ api.post('/applications/verification/request', limitadorVerificacaoCandidatura, 
         );
         const idUsuario = resultadoUsuario.insertId;
         await conexao.execute(
-            `INSERT INTO perfil_membro (id_usuario, faixa_etaria, cidade, uf, nivel_suporte)
-             VALUES (?, ?, ?, ?, ?)`,
-            [idUsuario, faixaEtaria, cidade, uf, nivelSuporte]
+            `INSERT INTO perfil_membro (id_usuario, faixa_etaria, data_nascimento, genero, cidade, uf, nivel_suporte)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [idUsuario, faixaEtaria, dataNascimentoTexto, genero, cidade, uf, nivelSuporte]
         );
         const protocolo = `ST-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
         const [resultadoCandidatura] = await conexao.execute(
@@ -2711,7 +2722,7 @@ async function buscarEventos(ehAdministrador, idUsuario) {
 async function buscarMembros(ehAdministrador, idUsuarioAtual) {
     const [rows] = await pool.execute(
         `SELECT u.id_usuario, u.nome, u.nome_social, u.email, u.status_conta, u.data_criacao,
-                p.cidade, p.uf, p.biografia, p.interesses, p.visibilidade, p.foto_perfil_chave
+                p.cidade, p.uf, p.genero, p.biografia, p.interesses, p.visibilidade, p.foto_perfil_chave
          FROM usuario u JOIN perfil_membro p ON p.id_usuario = u.id_usuario
          WHERE u.papel = 'MEMBRO'
            AND ${ehAdministrador ? "u.status_conta IN ('ATIVO', 'SUSPENSO', 'BANIDO')" : "u.status_conta = 'ATIVO'"}
@@ -2734,6 +2745,7 @@ async function buscarMembros(ehAdministrador, idUsuarioAtual) {
             name: row.nome_social || row.nome,
             ...(ehAdministrador || Number(row.id_usuario) === idUsuarioAtual ? { email: row.email } : {}),
             city: isPrivateForViewer ? '' : `${row.cidade}${row.uf ? ` - ${row.uf}` : ''}`,
+            gender: row.genero || 'NAO_INFORMADO',
             joined: new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date(`${row.data_criacao.replace(' ', 'T')}-03:00`)),
             interests: isPrivateForViewer ? [] : interests,
             biography: isPrivateForViewer ? '' : row.biografia || '',

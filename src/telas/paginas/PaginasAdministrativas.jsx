@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { jsPDF } from 'jspdf';
 import { usarControladorSite } from '../../controladores/ControladorSite.jsx';
 import { solicitarApi } from '../../modelos/clienteApi.js';
 import { solicitarArquivoApi } from '../../modelos/clienteApi.js';
 import { IntroducaoPagina } from '../componentes/EstruturaSite.jsx';
 import { ListaCategorias } from '../componentes/ListaCategorias.jsx';
+import { Paginacao } from '../componentes/Paginacao.jsx';
+import { abasAdministrativas, BarraLateralAdministrativa } from '../componentes/BarraLateralAdministrativa.jsx';
 
-const abasAdministrativas = ['Resumo', 'Candidaturas', 'Membros', 'Denúncias', 'Eventos', 'Chat de ajuda'];
 const LIMITE_CATEGORIAS_EVENTO = 50;
+const ITENS_POR_PAGINA = 8;
 
 export function PainelAdministrativo() {
     const {
@@ -62,25 +65,23 @@ export function PainelAdministrativo() {
     }, [location.search]);
 
     return <main className="admin-layout">
-        <aside className="admin-sidebar">
-            <p className="eyebrow">GESTÃO DA COMUNIDADE</p>
-            <nav aria-label="Navegação administrativa">
-                {abasAdministrativas.map((item) => <button className={aba === item ? 'selected' : ''} key={item} onClick={() => definirAba(item)}>
-                    <span className="material-symbols-outlined" aria-hidden="true">{item === 'Resumo' ? 'space_dashboard' : item === 'Candidaturas' ? 'person_add' : item === 'Membros' ? 'group' : item === 'Denúncias' ? 'flag' : item === 'Eventos' ? 'event' : 'support_agent'}</span>
-                    {item}{item === 'Candidaturas' && <small aria-label={`${pendentes.length} candidaturas pendentes`}>{pendentes.length}</small>}
-                    {item === 'Chat de ajuda' && mensagensAjudaNaoLidas > 0 && <small className="admin-unread-count" aria-label={`${mensagensAjudaNaoLidas} mensagens não lidas`} aria-live="polite" aria-atomic="true">{mensagensAjudaNaoLidas > 99 ? '99+' : mensagensAjudaNaoLidas}</small>}
-                </button>)}
-                <Link to="/admin/blog"><span className="material-symbols-outlined" aria-hidden="true">article</span>Gestão editorial</Link>
-            </nav>
-            {erroNotificacoesAjuda && <p className="form-error admin-notification-error" role="alert">Não foi possível carregar as notificações do chat de ajuda: {erroNotificacoesAjuda}</p>}
-            <div className="admin-privacy-note"><span className="material-symbols-outlined" aria-hidden="true">lock</span><p>Dados sensíveis disponíveis somente para pessoas autorizadas.</p></div>
-        </aside>
+        <BarraLateralAdministrativa
+            abaAtiva={aba}
+            aoSelecionarAba={definirAba}
+            pendentes={pendentes.length}
+            mensagensAjudaNaoLidas={mensagensAjudaNaoLidas}
+            erroNotificacoesAjuda={erroNotificacoesAjuda}
+        />
         <section className="admin-content">
             <IntroducaoPagina
                 eyebrow="PAINEL ADMINISTRATIVO"
                 title={aba === 'Resumo' ? 'Visão geral' : aba}
                 text={aba === 'Resumo' ? 'Acompanhe candidaturas, membros e denúncias.' : 'As alterações são validadas pelo servidor e registradas na auditoria.'}
-                action={aba === 'Resumo' ? <Link className="button button-outline" to="/blog">Ver blog</Link> : null}
+                action={aba === 'Resumo'
+                    ? <Link className="button button-outline" to="/blog">Ver blog</Link>
+                    : aba === 'Eventos'
+                        ? <Link className="button button-outline" to="/eventos">Ver página de eventos</Link>
+                        : null}
             />
             {aba === 'Resumo' && <VisaoGeralAdministrativa pending={pendentes.length} reports={denunciasAbertas.length} members={repository.members.length} setTab={definirAba} />}
             {aba === 'Candidaturas' && <PainelCandidaturas
@@ -92,6 +93,7 @@ export function PainelAdministrativo() {
                 notificar={notificar}
             />}
             {aba === 'Membros' && <PainelMembros members={repository.members} definirStatusMembro={definirStatusMembro} />}
+            {aba === 'Relatórios' && <PainelRelatorios members={repository.members} articles={repository.articles} events={repository.events} />}
             {aba === 'Denúncias' && <PainelDenuncias reports={repository.reports} moderarDenuncia={moderarDenuncia} />}
             {aba === 'Eventos' && <PainelEventos
                 events={repository.events}
@@ -151,6 +153,14 @@ function PainelCandidaturas({ applications: candidaturas, total, query: consulta
     const [decisionId, setDecisionId] = useState(null);
     const [pendingDecision, setPendingDecision] = useState('REJECTED');
     const [decisionReason, setDecisionReason] = useState('');
+    const [pagina, setPagina] = useState(1);
+    const paginas = Math.ceil(candidaturas.length / ITENS_POR_PAGINA);
+    const candidaturasVisiveis = candidaturas.slice((pagina - 1) * ITENS_POR_PAGINA, pagina * ITENS_POR_PAGINA);
+
+    useEffect(() => setPagina(1), [consulta]);
+    useEffect(() => {
+        if (pagina > paginas && paginas > 0) setPagina(paginas);
+    }, [pagina, paginas]);
 
     const decide = async (identificador, decisao, justificativa = '') => {
         const resultado = await decidirCandidatura(identificador, decisao, justificativa);
@@ -164,7 +174,7 @@ function PainelCandidaturas({ applications: candidaturas, total, query: consulta
     return <section className="panel admin-queue-panel">
         <div className="section-heading"><div><h2>Fila de análise</h2><p>O acesso de membro permanece bloqueado até a aprovação.</p></div><strong>{total} solicitações</strong></div>
         <label className="search-field"><span className="material-symbols-outlined" aria-hidden="true">search</span><input value={consulta} onChange={(evento) => definirConsulta(evento.target.value)} placeholder="Buscar nome, e-mail ou protocolo" /></label>
-        <div className="admin-application-list">{candidaturas.map((item) => <article className="admin-application-card" key={item.id}>
+        <div className="admin-application-list">{candidaturasVisiveis.map((item) => <article className="admin-application-card" key={item.id}>
             <header className="admin-application-header"><div><h3>{item.name}</h3><p>{item.email}</p></div><SeloStatus status={item.status} /></header>
             <div className="admin-application-details">
                 <div><span>Protocolo</span><strong>{item.protocol}</strong></div>
@@ -192,6 +202,7 @@ function PainelCandidaturas({ applications: candidaturas, total, query: consulta
                 <button className="reject" onClick={() => { setPendingDecision('REJECTED'); setDecisionId(item.id); setDecisionReason(''); }}>Recusar</button>
             </div>}
         </article>)}</div>
+        <Paginacao pagina={pagina} paginas={paginas} aoMudarPagina={setPagina} rotulo="candidaturas" />
         {candidaturas.length === 0 && <p className="empty-panel">{consulta ? 'Nenhuma candidatura corresponde à busca.' : 'Nenhuma candidatura aguardando análise.'}</p>}
         {documentApplication && <ModalLaudoCandidatura application={documentApplication} onClose={() => setDocumentApplication(null)} />}
     </section>;
@@ -243,38 +254,209 @@ function ModalLaudoCandidatura({ application: candidatura, onClose }) {
                 {preview?.contentType === 'application/pdf' && <iframe title={`Laudo de ${candidatura.name}`} src={preview.url} />}
                 {preview?.contentType.startsWith('image/') && <img src={preview.url} alt={`Laudo enviado por ${candidatura.name}`} />}
             </div>
+            {preview && <div className="document-modal-actions">
+                <a className="button" href={preview.url} download={`laudo-${candidatura.protocol}.${preview.contentType === 'application/pdf' ? 'pdf' : preview.contentType === 'image/png' ? 'png' : 'jpg'}`}>
+                    <span className="material-symbols-outlined" aria-hidden="true">download</span>Baixar documento
+                </a>
+            </div>}
         </section>
     </div>;
 }
 
+function PainelRelatorios({ members: membros, articles: artigos, events: eventos }) {
+    const [tipo, definirTipo] = useState('MEMBERS');
+    const [genero, definirGenero] = useState('TODOS');
+    const [localizacao, definirLocalizacao] = useState('TODAS');
+    const [status, definirStatus] = useState('TODOS');
+    const [categoria, definirCategoria] = useState('TODAS');
+    const localizacoes = [...new Set(membros.map((membro) => membro.city || 'Não informada'))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const categoriasArtigos = [...new Set(artigos.map((artigo) => artigo.categoryId || 'Sem categoria'))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const categoriasEventos = [...new Set(eventos.map((evento) => evento.categoryId || 'Sem categoria'))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const membrosFiltrados = membros.filter((membro) => {
+        const correspondeGenero = genero === 'TODOS' || (membro.gender || 'NAO_INFORMADO') === genero;
+        const correspondeLocalizacao = localizacao === 'TODAS' || (membro.city || 'Não informada') === localizacao;
+        return correspondeGenero && correspondeLocalizacao;
+    });
+    const artigosFiltrados = artigos.filter((artigo) =>
+        (status === 'TODOS' || artigo.status === status)
+        && (categoria === 'TODAS' || (artigo.categoryId || 'Sem categoria') === categoria));
+    const eventosFiltrados = eventos.filter((evento) =>
+        (status === 'TODOS' || evento.status === status)
+        && (categoria === 'TODAS' || (evento.categoryId || 'Sem categoria') === categoria));
+    const filtrados = tipo === 'MEMBERS' ? membrosFiltrados : tipo === 'ARTICLES' ? artigosFiltrados : eventosFiltrados;
+    const generos = ['HOMEM', 'MULHER', 'OUTRO', 'NAO_INFORMADO'].map((valor) => {
+        const quantidade = membrosFiltrados.filter((membro) => (membro.gender || 'NAO_INFORMADO') === valor).length;
+        return { label: rotuloGenero(valor), quantidade, percentual: percentual(quantidade, filtrados.length) };
+    });
+    const localidades = localizacoes.map((valor) => {
+        const quantidade = membrosFiltrados.filter((membro) => (membro.city || 'Não informada') === valor).length;
+        return { label: valor, quantidade, percentual: percentual(quantidade, filtrados.length) };
+    }).filter((item) => item.quantidade > 0).sort((a, b) => b.quantidade - a.quantidade);
+    const statusRelatorio = tipo === 'ARTICLES'
+        ? ['DRAFT', 'PUBLISHED', 'ARCHIVED']
+        : tipo === 'EVENTS'
+            ? ['PUBLISHED', 'COMPLETED', 'CANCELLED']
+            : [];
+    const dadosStatus = statusRelatorio.map((valor) => {
+        const quantidade = filtrados.filter((item) => item.status === valor).length;
+        return { label: rotuloStatusRelatorio(valor), quantidade, percentual: percentual(quantidade, filtrados.length) };
+    });
+    const categoriasRelatorio = tipo === 'ARTICLES' ? categoriasArtigos : categoriasEventos;
+    const dadosCategoria = categoriasRelatorio.map((valor) => {
+        const quantidade = filtrados.filter((item) => (item.categoryId || 'Sem categoria') === valor).length;
+        return { label: valor, quantidade, percentual: percentual(quantidade, filtrados.length) };
+    }).filter((item) => item.quantidade > 0).sort((a, b) => b.quantidade - a.quantidade);
+    const tituloTipo = tipo === 'MEMBERS' ? 'Relatório de membros' : tipo === 'ARTICLES' ? 'Relatório de publicações' : 'Relatório de eventos';
+    const tituloPrimeiroGrafico = tipo === 'MEMBERS' ? 'Distribuição por gênero' : 'Distribuição por situação';
+    const tituloSegundoGrafico = tipo === 'MEMBERS' ? 'Distribuição por localização' : 'Distribuição por categoria';
+    const dadosPrimeiroGrafico = tipo === 'MEMBERS' ? generos : dadosStatus;
+    const dadosSegundoGrafico = tipo === 'MEMBERS' ? localidades : dadosCategoria;
+
+    const baixarPdf = () => {
+        const pdf = new jsPDF();
+        pdf.setFontSize(18);
+        pdf.text(`${tituloTipo} - Super TEAM`, 16, 20);
+        pdf.setFontSize(10);
+        pdf.text(`Gerado em ${new Date().toLocaleString('pt-BR')}`, 16, 28);
+        pdf.text(`Total no filtro: ${filtrados.length}`, 16, 35);
+
+        let y = 56;
+        pdf.setFontSize(13);
+        pdf.text(tituloPrimeiroGrafico, 16, y);
+        y += 10;
+        pdf.setFontSize(10);
+        dadosPrimeiroGrafico.forEach((item) => {
+            pdf.text(`${item.label}: ${item.percentual}% (${item.quantidade})`, 16, y);
+            pdf.setFillColor(32, 113, 102);
+            pdf.rect(16, y + 3, 150 * item.percentual / 100, 5, 'F');
+            y += 15;
+        });
+
+        y += 5;
+        pdf.setFontSize(13);
+        pdf.text(tituloSegundoGrafico, 16, y);
+        y += 10;
+        pdf.setFontSize(10);
+        dadosSegundoGrafico.forEach((item) => {
+            if (y > 270) {
+                pdf.addPage();
+                y = 20;
+            }
+            pdf.text(`${item.label}: ${item.percentual}% (${item.quantidade})`, 16, y);
+            pdf.setFillColor(210, 154, 56);
+            pdf.rect(16, y + 3, 150 * item.percentual / 100, 5, 'F');
+            y += 15;
+        });
+        pdf.save(`${tipo.toLowerCase()}-super-team.pdf`);
+    };
+
+    return <section className="panel report-panel">
+        <div className="section-heading"><div><h2>Relatórios</h2><p>Escolha o conteúdo desejado, visualize porcentagens e gere um PDF.</p></div><button className="button" type="button" onClick={baixarPdf} disabled={filtrados.length === 0}><IconePdf />Baixar relatório PDF</button></div>
+        <label className="field report-type-selector"><span>Tipo de relatório</span><select value={tipo} onChange={(evento) => { definirTipo(evento.target.value); definirStatus('TODOS'); definirCategoria('TODAS'); }}><option value="MEMBERS">Membros</option><option value="ARTICLES">Gerenciar publicações</option><option value="EVENTS">Eventos</option></select></label>
+        <div className="report-filter-grid">
+            {tipo === 'MEMBERS' ? <>
+                <label className="field"><span>Gênero</span><select value={genero} onChange={(evento) => definirGenero(evento.target.value)}><option value="TODOS">Todos os gêneros</option><option value="HOMEM">Homem</option><option value="MULHER">Mulher</option><option value="OUTRO">Outro</option><option value="NAO_INFORMADO">Não informado</option></select></label>
+                <label className="field"><span>Localização</span><select value={localizacao} onChange={(evento) => definirLocalizacao(evento.target.value)}><option value="TODAS">Todas as localidades</option>{localizacoes.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+            </> : <>
+                <label className="field"><span>Situação</span><select value={status} onChange={(evento) => definirStatus(evento.target.value)}><option value="TODOS">Todas as situações</option>{statusRelatorio.map((valor) => <option key={valor} value={valor}>{rotuloStatusRelatorio(valor)}</option>)}</select></label>
+                <label className="field"><span>Categoria</span><select value={categoria} onChange={(evento) => definirCategoria(evento.target.value)}><option value="TODAS">Todas as categorias</option>{categoriasRelatorio.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+            </>}
+            <div className="report-total-card"><span>{tipo === 'MEMBERS' ? 'Membros no filtro' : tipo === 'ARTICLES' ? 'Publicações no filtro' : 'Eventos no filtro'}</span><strong>{filtrados.length}</strong><small>{tipo === 'MEMBERS' ? `${membros.length} membros cadastrados` : tipo === 'ARTICLES' ? `${artigos.length} publicações cadastradas` : `${eventos.length} eventos cadastrados`}</small></div>
+        </div>
+        {filtrados.length === 0 ? <p className="empty-panel">Nenhum registro corresponde aos filtros selecionados.</p> : <>
+            <div className="report-chart-grid">
+                <GraficoPercentual titulo={tituloPrimeiroGrafico} dados={dadosPrimeiroGrafico} />
+                <GraficoPercentual titulo={tituloSegundoGrafico} dados={dadosSegundoGrafico} />
+            </div>
+        </>}
+    </section>;
+}
+
+function GraficoPercentual({ titulo, dados }) {
+    return <section className="report-chart" aria-label={titulo}>
+        <h3>{titulo}</h3>
+        <div className="report-chart-bars">
+            {dados.map((item) => <div className="report-chart-row" key={item.label}>
+                <div><strong>{item.label}</strong><span>{item.percentual}% · {item.quantidade}</span></div>
+                <div className="report-chart-track" role="img" aria-label={`${item.label}: ${item.percentual}%`}>
+                    <span style={{ width: `${item.percentual}%` }} />
+                </div>
+            </div>)}
+        </div>
+    </section>;
+}
+
 function PainelMembros({ members: membros, definirStatusMembro }) {
     const [consulta, definirConsulta] = useState('');
-    const filtrados = membros.filter((membro) => `${membro.name} ${membro.email} ${membro.city}`.toLocaleLowerCase('pt-BR').includes(consulta.toLocaleLowerCase('pt-BR')));
+    const [genero, definirGenero] = useState('TODOS');
+    const [localizacao, definirLocalizacao] = useState('TODAS');
+    const [pagina, definirPagina] = useState(1);
+    const localizacoes = [...new Set(membros.map((membro) => membro.city || 'Não informada'))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const filtrados = membros.filter((membro) => {
+        const correspondeBusca = `${membro.name} ${membro.email} ${membro.city}`.toLocaleLowerCase('pt-BR').includes(consulta.toLocaleLowerCase('pt-BR'));
+        const correspondeGenero = genero === 'TODOS' || (membro.gender || 'NAO_INFORMADO') === genero;
+        const correspondeLocalizacao = localizacao === 'TODAS' || (membro.city || 'Não informada') === localizacao;
+        return correspondeBusca && correspondeGenero && correspondeLocalizacao;
+    });
+    const paginas = Math.ceil(filtrados.length / ITENS_POR_PAGINA);
+    const membrosVisiveis = filtrados.slice((pagina - 1) * ITENS_POR_PAGINA, pagina * ITENS_POR_PAGINA);
+
+    useEffect(() => definirPagina(1), [consulta, genero, localizacao]);
+    useEffect(() => {
+        if (pagina > paginas && paginas > 0) definirPagina(paginas);
+    }, [pagina, paginas]);
+
     return <section className="panel">
         <div className="section-heading"><div><h2>Membros</h2><p>Gerencie o acesso das contas aprovadas.</p></div></div>
-        <label className="search-field"><span className="material-symbols-outlined" aria-hidden="true">search</span><input value={consulta} onChange={(evento) => definirConsulta(evento.target.value)} placeholder="Buscar membro" /></label>
-        <div className="admin-member-list">{filtrados.map((item) => <article className="admin-member-card" key={item.id}>
+        <div className="admin-member-tools">
+            <label className="search-field"><span className="material-symbols-outlined" aria-hidden="true">search</span><input value={consulta} onChange={(evento) => definirConsulta(evento.target.value)} placeholder="Buscar membro" /></label>
+            <label className="field"><span>Gênero</span><select value={genero} onChange={(evento) => definirGenero(evento.target.value)}><option value="TODOS">Todos os gêneros</option><option value="HOMEM">Homem</option><option value="MULHER">Mulher</option><option value="OUTRO">Outro</option><option value="NAO_INFORMADO">Não informado</option></select></label>
+            <label className="field"><span>Localização</span><select value={localizacao} onChange={(evento) => definirLocalizacao(evento.target.value)}><option value="TODAS">Todas as localidades</option>{localizacoes.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+        </div>
+        <div className="admin-member-list">{membrosVisiveis.map((item) => <article className="admin-member-card" key={item.id}>
             <header className="admin-member-header"><div className="admin-member-avatar" aria-hidden="true">{item.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</div><div className="admin-member-identity"><strong>{item.name}</strong><small>{item.email}</small></div><SeloStatus status={item.status} /></header>
-            <div className="admin-member-details"><div><span>Localização</span><strong>{item.city || 'Não informada'}</strong></div><div><span>Membro desde</span><strong>{item.joined || 'Data não informada'}</strong></div></div>
+            <div className="admin-member-details"><div><span>Localização</span><strong>{item.city || 'Não informada'}</strong></div><div><span>Gênero</span><strong>{rotuloGenero(item.gender)}</strong></div><div><span>Membro desde</span><strong>{item.joined || 'Data não informada'}</strong></div></div>
             <div className="admin-member-actions">
                 {item.status !== 'ACTIVE' && <button onClick={() => definirStatusMembro(item.id, 'ACTIVE')}>Reativar</button>}
                 <button disabled={item.status === 'SUSPENDED'} onClick={() => definirStatusMembro(item.id, 'SUSPENDED')}>Suspender</button>
                 <button className="reject" disabled={item.status === 'ENDED'} onClick={() => definirStatusMembro(item.id, 'ENDED')}>Encerrar</button>
             </div>
         </article>)}</div>
+        <Paginacao pagina={pagina} paginas={paginas} aoMudarPagina={definirPagina} rotulo="membros" />
         {filtrados.length === 0 && <p className="empty-panel">{consulta ? 'Nenhum membro corresponde à busca.' : 'Nenhum membro cadastrado.'}</p>}
     </section>;
 }
 
 function PainelDenuncias({ reports: denuncias, moderarDenuncia }) {
     const [openReport, setOpenReport] = useState(null);
+    const [pagina, definirPagina] = useState(1);
     const open = denuncias.filter((item) => ['OPEN', 'IN_REVIEW'].includes(item.status));
+    const paginas = Math.ceil(open.length / ITENS_POR_PAGINA);
+    const denunciasVisiveis = open.slice((pagina - 1) * ITENS_POR_PAGINA, pagina * ITENS_POR_PAGINA);
+
+    useEffect(() => {
+        if (pagina > paginas && paginas > 0) definirPagina(paginas);
+    }, [pagina, paginas]);
     return <section className="panel">
         <div className="sensitive-banner"><span className="material-symbols-outlined" aria-hidden="true">shield</span><p>Preserve a identidade de quem denunciou. As decisões são registradas na auditoria.</p></div>
         {open.length === 0 && <p className="empty-panel">Não há denúncias aguardando análise.</p>}
-        <div className="report-list">{open.map((item) => <article className="report-item" key={item.id}>
-            <div><SeloStatus status={item.status} /><small>{new Date(item.received).toLocaleString('pt-BR')}</small></div>
-            <h2>{item.target}</h2><p>Motivo informado: {item.reason}</p>
+        <div className="report-list">{denunciasVisiveis.map((item) => <article className="report-item" key={item.id}>
+            <div
+                className="report-card-summary"
+                role="button"
+                tabIndex="0"
+                aria-expanded={openReport === item.id}
+                onClick={() => setOpenReport(openReport === item.id ? null : item.id)}
+                onKeyDown={(evento) => {
+                    if (['Enter', ' '].includes(evento.key)) {
+                        evento.preventDefault();
+                        setOpenReport(openReport === item.id ? null : item.id);
+                    }
+                }}
+            >
+                <div><SeloStatus status={item.status} /><small>{new Date(item.received).toLocaleString('pt-BR')}</small></div>
+                <h2>{item.target}</h2><p>Motivo informado: {item.reason}</p>
+            </div>
             {item.targetAuthor && <p className="reported-author">Responsável pelo item: <strong>{item.targetAuthor}</strong></p>}
             <section className="reported-content">
                 <strong>Conteúdo denunciado</strong>
@@ -292,13 +474,13 @@ function PainelDenuncias({ reports: denuncias, moderarDenuncia }) {
             </div>
             {openReport === item.id && <div className="report-context"><strong>Detalhes adicionais de quem denunciou</strong><p>{item.context || 'Nenhum detalhe adicional foi informado.'}</p></div>}
         </article>)}</div>
+        <Paginacao pagina={pagina} paginas={paginas} aoMudarPagina={definirPagina} rotulo="denúncias" />
     </section>;
 }
 
 function PainelEventos({ events: eventos, eventCategories: categoriasEvento = [], criarEvento, criarCategoriaEvento, atualizarEvento, removerEvento, definirStatusEvento, decidirInscricaoEvento }) {
     const [idSelecionado, setSelectedId] = useState('');
     const [consultaEventos, setConsultaEventos] = useState('');
-    const [limiteEventos, setLimiteEventos] = useState(8);
     const [categoriaSelecionada, setCategoriaSelecionada] = useState('');
     const [novaCategoriaEvento, setNovaCategoriaEvento] = useState('');
     const [erroCategoriaEvento, setErroCategoriaEvento] = useState('');
@@ -310,12 +492,6 @@ function PainelEventos({ events: eventos, eventCategories: categoriasEvento = []
     const eventosFiltrados = eventos.filter((evento) => `${evento.title} ${evento.categoryId} ${evento.description} ${evento.location} ${evento.status}`
         .toLocaleLowerCase('pt-BR')
         .includes(consultaEventos.trim().toLocaleLowerCase('pt-BR')));
-    const eventosVisiveis = eventosFiltrados.slice(0, limiteEventos);
-    if (selecionado && !eventosVisiveis.some((evento) => String(evento.id) === idSelecionado)) {
-        if (eventosVisiveis.length >= limiteEventos) eventosVisiveis.pop();
-        eventosVisiveis.unshift(selecionado);
-    }
-
     useEffect(() => {
         setAddress(selecionado?.address || { postalCode: '', street: '', number: '', complement: '', neighborhood: '', city: '', state: '' });
         setModalidade(selecionado?.modality || 'PRESENCIAL');
@@ -391,9 +567,11 @@ function PainelEventos({ events: eventos, eventCategories: categoriasEvento = []
         }
     };
 
-    return <section className="panel">
-        <div className="section-heading"><div><h2>Eventos e encontros</h2><p>Somente administradores cadastram e gerenciam encontros. Membros recebem um aviso quando há evento novo.</p></div><button className="button button-small" type="button" onClick={() => setSelectedId('')}>Criar novo evento</button></div>
-        <section className="category-management event-category-management">
+    return <>
+        <section className="panel event-management-heading">
+            <div className="section-heading"><div><h2>Eventos e encontros</h2><p>Cadastre eventos, organize categorias e acompanhe solicitações de participação.</p></div><button className="button button-small" type="button" onClick={() => setSelectedId('')}>Criar novo evento</button></div>
+        </section>
+        <section className="panel category-management event-category-management">
             <div className="section-heading"><div><h3>Categorias de eventos</h3><p>{categoriasEvento.length} de {LIMITE_CATEGORIAS_EVENTO} categorias. Pesquise e navegue pela lista.</p></div></div>
             <form className="category-add-form" onSubmit={adicionarCategoriaEvento}>
                 <label className="field"><span>Nova categoria</span><input value={novaCategoriaEvento} onChange={(evento) => { setNovaCategoriaEvento(evento.target.value); setErroCategoriaEvento(''); }} maxLength="80" required disabled={categoriasEvento.length >= LIMITE_CATEGORIAS_EVENTO} placeholder="Ex.: Palestras e oficinas" /></label>
@@ -401,13 +579,16 @@ function PainelEventos({ events: eventos, eventCategories: categoriasEvento = []
             </form>
             {erroCategoriaEvento && <p className="form-error" role="alert">{erroCategoriaEvento}</p>}
             {categoriasEvento.length >= LIMITE_CATEGORIAS_EVENTO && <p className="form-hint">Limite de {LIMITE_CATEGORIAS_EVENTO} categorias atingido.</p>}
-            <ListaCategorias classe="category-carousel-readonly" itens={categoriasEvento} rotulo="Categorias de eventos" somenteLeitura />
+            <ListaCategorias classe="category-carousel-readonly" itens={categoriasEvento} selecionado={categoriaSelecionada} aoSelecionar={setCategoriaSelecionada} rotulo="Categorias de eventos" somenteLeitura mostrarPesquisa />
         </section>
-        <label className="search-field event-search"><span className="material-symbols-outlined" aria-hidden="true">search</span><input type="search" aria-label="Pesquisar eventos cadastrados" placeholder="Pesquisar por título, local ou situação" value={consultaEventos} onChange={(evento) => { setConsultaEventos(evento.target.value); setLimiteEventos(8); }} /></label>
-        <label className="field"><span>Editar evento existente · {eventosFiltrados.length} encontrados</span><select value={idSelecionado} onChange={(evento) => setSelectedId(evento.target.value)}><option value="">Criar novo evento</option>{eventosVisiveis.map((item) => <option key={item.id} value={item.id}>{item.title} — {item.status === 'PUBLISHED' ? 'Agendado' : item.status === 'COMPLETED' ? 'Realizado' : 'Cancelado'}</option>)}</select></label>
-        {eventosFiltrados.length > limiteEventos && <button className="category-show-more" type="button" onClick={() => setLimiteEventos((atual) => atual + 8)}>Mostrar mais eventos ({eventosFiltrados.length - limiteEventos})</button>}
-        {eventos.length > 0 && eventosFiltrados.length === 0 && <p className="empty-panel">Nenhum evento corresponde à busca.</p>}
-        <form className="content-form" key={selecionado?.id || 'new-event'} onSubmit={aoEnviar}>
+        <section className="panel event-editor-panel">
+            <div className="section-heading"><div><h2>{selecionado ? 'Editar evento' : 'Criar evento'}</h2><p>{selecionado ? `Alterando “${selecionado.title}”.` : 'Preencha os dados para publicar um novo encontro.'}</p></div><span>{eventosFiltrados.length} encontrados</span></div>
+            <div className="event-editor-toolbar">
+                <label className="search-field event-search"><span className="material-symbols-outlined" aria-hidden="true">search</span><input type="search" aria-label="Pesquisar eventos cadastrados" placeholder="Pesquisar por título, local ou situação" value={consultaEventos} onChange={(evento) => setConsultaEventos(evento.target.value)} /></label>
+                <label className="field"><span>Evento existente</span><select value={idSelecionado} onChange={(evento) => setSelectedId(evento.target.value)}><option value="">Criar novo evento</option>{eventosFiltrados.map((item) => <option key={item.id} value={item.id}>{item.title} — {item.status === 'PUBLISHED' ? 'Agendado' : item.status === 'COMPLETED' ? 'Realizado' : 'Cancelado'}</option>)}</select></label>
+            </div>
+            {eventos.length > 0 && eventosFiltrados.length === 0 && <p className="empty-panel">Nenhum evento corresponde à busca.</p>}
+            <form className="content-form event-editor-form" key={selecionado?.id || 'new-event'} onSubmit={aoEnviar}>
             <label className="field"><span>Título *</span><input name="title" required maxLength="200" defaultValue={selecionado?.title || ''} /></label>
             <label className="field"><span>Categoria *</span><input name="categoryId" list="event-category-options" value={categoriaSelecionada || categoriasEvento[0] || ''} onChange={(evento) => setCategoriaSelecionada(evento.target.value)} required placeholder="Pesquise ou selecione uma categoria" /><datalist id="event-category-options">{categoriasEvento.map((item) => <option key={item} value={item} />)}</datalist></label>
             <label className="field"><span>Descrição *</span><textarea name="description" rows="4" required maxLength="10000" defaultValue={selecionado?.description || ''} /></label>
@@ -424,8 +605,9 @@ function PainelEventos({ events: eventos, eventCategories: categoriasEvento = []
             <label className="field"><span>{modalidade === 'PRESENCIAL' ? 'Link da gravação (opcional)' : 'Link de acesso *'}</span><input name="accessLink" type="url" maxLength="500" required={modalidade !== 'PRESENCIAL'} defaultValue={selecionado?.accessLink || selecionado?.recordingUrl || ''} placeholder="https://" /></label>
             <label className="event-approval-option"><input name="requiresApproval" type="checkbox" defaultChecked={selecionado?.requiresApproval || false} /><span><strong>Exigir aprovação do administrador</strong><small>Sem esta opção, a inscrição do membro será confirmada automaticamente.</small></span></label>
             <button className="button" type="submit">{selecionado ? 'Salvar alterações' : 'Criar evento'}</button>
-        </form>
-        {selecionado && <section className="event-registrations">
+            </form>
+        </section>
+        {selecionado && <section className="panel event-registrations">
             <h3>Solicitações de participação</h3>
             {selecionado.registrations.filter((item) => item.status === 'PENDING').map((item) => <article key={item.id}>
                 <div><strong>{item.name}</strong><small>{item.email}</small></div>
@@ -433,14 +615,14 @@ function PainelEventos({ events: eventos, eventCategories: categoriasEvento = []
             </article>)}
             {selecionado.registrations.every((item) => item.status !== 'PENDING') && <p>Nenhuma solicitação aguardando aprovação.</p>}
         </section>}
-        {selecionado && <div className="decision-actions event-status-actions">
+        {selecionado && <section className="panel event-status-panel"><div className="section-heading"><div><h2>Status do evento</h2><p>Altere a situação ou exclua este encontro.</p></div></div><div className="decision-actions event-status-actions">
             {selecionado.status !== 'PUBLISHED' && <button onClick={() => definirStatusEvento(selecionado.id, 'SCHEDULED')}>Agendar novamente</button>}
             {selecionado.status === 'PUBLISHED' && <button onClick={() => definirStatusEvento(selecionado.id, 'COMPLETED')}>Marcar como realizado</button>}
             {selecionado.status === 'PUBLISHED' && <button className="reject" onClick={() => definirStatusEvento(selecionado.id, 'CANCELLED')}>Cancelar evento</button>}
             <button className="reject" type="button" onClick={async () => { if (!window.confirm(`Excluir o evento "${selecionado.title}" e suas inscrições e notificações?`)) return; if (await removerEvento(selecionado.id)) setSelectedId(''); }}>Excluir evento</button>
-        </div>}
+        </div></section>}
         {eventos.length === 0 && <p className="empty-panel">Nenhum evento cadastrado.</p>}
-    </section>;
+    </>;
 }
 
 function PainelChatAjuda() {
@@ -638,4 +820,28 @@ function rotuloNivelSuporte(valor) {
     return valor === 'LEVEL_1' ? 'Nível 1'
         : valor === 'LEVEL_2' ? 'Nível 2'
             : valor === 'LEVEL_3' ? 'Nível 3' : 'Em investigação / não informado';
+}
+
+function rotuloGenero(valor) {
+    return valor === 'HOMEM' ? 'Homem'
+        : valor === 'MULHER' ? 'Mulher'
+            : valor === 'OUTRO' ? 'Outro' : 'Não informado';
+}
+
+function rotuloStatusRelatorio(valor) {
+    return valor === 'DRAFT' ? 'Rascunho'
+        : valor === 'PUBLISHED' ? 'Publicado'
+            : valor === 'ARCHIVED' ? 'Arquivado'
+                : valor === 'COMPLETED' ? 'Realizado'
+                    : valor === 'CANCELLED' ? 'Cancelado' : valor;
+}
+
+function percentual(quantidade, total) {
+    return total === 0 ? 0 : Math.round((quantidade / total) * 100);
+}
+
+function IconePdf() {
+    return <svg className="button-inline-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 2h8l4 4v16H6V2Zm7 1.5V7h3.5L13 3.5ZM8 12h8v1.5H8V12Zm0 3h8v1.5H8V15Zm0 3h5v1.5H8V18Z" />
+    </svg>;
 }

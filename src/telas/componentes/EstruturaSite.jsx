@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usarControladorSite } from '../../controladores/ControladorSite.jsx';
 import superTeamLogo from '../../recursos/logotipo-redondo-super-team.jpg';
+import { NavegacaoPrincipal } from './NavegacaoPrincipal.jsx';
 
-const linksPublicos = [['Início', '/'], ['Quem somos', '/sobre']];
-const linksMembros = [['Início', '/membro'], ['Blog', '/blog'], ['Comunidade', '/comunidade'], ['Eventos', '/eventos'], ['Mensagens', '/mensagens'], ['Quem somos', '/membro/sobre']];
-const linksAdministrativos = [['Painel', '/admin'], ['Gerenciar blog', '/admin/blog'], ['Gerenciar eventos', '/admin?aba=Eventos'], ['Comunidade', '/comunidade']];
 
 export function EstruturaSite({ children: filhos }) {
     const {
@@ -15,7 +13,6 @@ export function EstruturaSite({ children: filhos }) {
     } = usarControladorSite();
     const location = useLocation();
     const contentRef = useRef(null);
-    const links = conta?.role === 'ADMIN' ? linksAdministrativos : conta ? linksMembros : linksPublicos;
     const adminPage = location.pathname.startsWith('/admin');
 
     useEffect(() => {
@@ -38,14 +35,7 @@ export function EstruturaSite({ children: filhos }) {
             <Link className="brand" to={conta?.role === 'ADMIN' ? '/admin' : conta ? '/membro' : '/'} aria-label="Super TEAM, início">
                 <img className="brand-symbol" src={superTeamLogo} alt="" /><span><strong>Super TEAM</strong><small>{conta?.role === 'ADMIN' ? 'ÁREA ADMINISTRATIVA' : conta ? 'COMUNIDADE' : 'AUTISMO ADULTO · PRESIDENTE PRUDENTE'}</small></span>
             </Link>
-            <nav className="primary-nav" aria-label="Navegação principal">
-                {links.map(([rotulo, caminho]) => {
-                    const eventCount = caminho === '/eventos' && conta?.role === 'MEMBER' ? unreadEventCount : 0;
-                    return <NavLink end={caminho === '/' || caminho === '/admin'} className={({ isActive }) => isActive && (caminho !== '/admin' || !location.search) && (caminho !== '/admin?aba=Eventos' || location.search.includes('aba=Eventos')) ? 'active' : ''} to={caminho} key={caminho} aria-label={eventCount ? `${rotulo}, ${eventCount} novos eventos` : rotulo}>
-                        {rotulo}{eventCount > 0 && <span className="notification-badge">{eventCount > 99 ? '99+' : eventCount}</span>}
-                    </NavLink>;
-                })}
-            </nav>
+            <NavegacaoPrincipal role={conta?.role} unreadEventCount={unreadEventCount} />
             <div className="header-actions">
                 {conta ? <>{conta.role === 'MEMBER' && <SinoNotificacoes
                     notifications={notifications}

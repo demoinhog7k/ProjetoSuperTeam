@@ -5,12 +5,16 @@ import { ImagemPerfil, AvisoInformativo, IntroducaoPagina } from '../componentes
 import { LinhaComentariosPublicos } from '../componentes/LinhaComentariosPublicos.jsx';
 import { EditorTextoFormatado } from '../componentes/EditorTextoFormatado.jsx';
 import { ListaCategorias } from '../componentes/ListaCategorias.jsx';
+import { Paginacao } from '../componentes/Paginacao.jsx';
+import { BarraLateralAdministrativa } from '../componentes/BarraLateralAdministrativa.jsx';
 import communityPoster from '../../recursos/cartaz-comunidade-super-team.png';
 import superTeamLogo from '../../recursos/logotipo-redondo-super-team.jpg';
 
 const categoriasPadraoDiscussao = ['Hiperfocos', 'Mercado de Trabalho', 'Relacionamentos', 'Sensibilidade Sensorial', 'Encontros Presenciais'];
 const imagensArtigos = [superTeamLogo];
 const LIMITE_CATEGORIAS_DISCUSAO = 50;
+const ITENS_POR_PAGINA = 8;
+const EVENTOS_POR_PAGINA = 10;
 
 function caminhoPerfil(nome, conta, membros) {
     const nomeNormalizado = nome.trim().toLocaleLowerCase('pt-BR');
@@ -60,6 +64,7 @@ export function PaginaBlog() {
     const { repository, dataVersion } = usarControladorSite();
     const [consulta, definirConsulta] = useState('');
     const [categoria, setCategory] = useState('Todas');
+    const [pagina, definirPagina] = useState(1);
     const categories = repository.articleCategories?.length ? repository.articleCategories : ['Autoconhecimento', 'Vida adulta', 'Acessibilidade', 'Comunidade'];
     const artigosPublicados = repository.articles.filter((artigo) => artigo.status === 'PUBLISHED');
     const contagensCategorias = Object.fromEntries([
@@ -67,8 +72,14 @@ export function PaginaBlog() {
         ...categories.map((nome) => [nome, artigosPublicados.filter((artigo) => artigo.categoryId === nome).length])
     ]);
     const artigos = useMemo(() => repository.articles.filter((artigo) => artigo.status === 'PUBLISHED' && (categoria === 'Todas' || artigo.categoryId === categoria) && `${artigo.title} ${artigo.summary} ${artigo.categoryId} ${artigo.authorId}`.toLocaleLowerCase('pt-BR').includes(consulta.toLocaleLowerCase('pt-BR'))), [repository, categoria, consulta, dataVersion]);
+    const paginas = Math.ceil(artigos.length / ITENS_POR_PAGINA);
+    const artigosVisiveis = artigos.slice((pagina - 1) * ITENS_POR_PAGINA, pagina * ITENS_POR_PAGINA);
     const featured = artigos[0];
-    return <main className="content-width page-stack"><section className="blog-masthead"><div><p className="eyebrow">INFORMAÇÃO, VIVÊNCIA E NEURODIVERSIDADE</p><h1>Histórias para acompanhar.</h1><p>Conteúdo, relatos e ideias para uma vida adulta mais acolhedora.</p></div><label className="search-field"><span className="material-symbols-outlined" aria-hidden="true">search</span><input type="search" aria-label="Buscar no blog" placeholder="Assunto, palavra ou autor" value={consulta} onChange={(evento) => definirConsulta(evento.target.value)} /></label></section><ListaCategorias classe="category-carousel-blog" itens={['Todas', ...categories]} selecionado={categoria} aoSelecionar={setCategory} rotulo="Categorias do blog" contagens={contagensCategorias} />{featured && <section className="editorial-feature"><Link to={`/artigo/${featured.slug}`} className="editorial-feature-image"><img className={!featured.coverImageUrl ? 'logo-placeholder' : ''} src={featured.coverImageUrl || imagensArtigos[0]} alt={`Capa: ${featured.title}`} /></Link><div className="editorial-feature-copy"><span className="editorial-category">{featured.categoryId}</span><p className="eyebrow">EM DESTAQUE</p><h2><Link to={`/artigo/${featured.slug}`}>{featured.title}</Link></h2><p>{featured.summary}</p><Link className="underlined-link" to={`/artigo/${featured.slug}`}>Ler matéria <span aria-hidden="true">→</span></Link></div></section>}<section className="editorial-grid-section"><div className="section-heading"><div><p className="eyebrow">BIBLIOTECA</p><h2>Leituras recentes</h2></div><span>{artigos.length} conteúdos</span></div><div className="editorial-grid">{artigos.map((artigo, indice) => <article className="editorial-card" key={artigo.id}><Link to={`/artigo/${artigo.slug}`} className="editorial-card-image"><img className={!artigo.coverImageUrl ? 'logo-placeholder' : ''} src={artigo.coverImageUrl || imagensArtigos[indice % imagensArtigos.length]} alt={`Capa: ${artigo.title}`} /><span className="editorial-category">{artigo.categoryId}</span></Link><div><small>{new Date(artigo.publishedAt).toLocaleDateString('pt-BR')} · Equipe Super TEAM</small><h3><Link to={`/artigo/${artigo.slug}`}>{artigo.title}</Link></h3><p>{artigo.summary}</p><Link className="underlined-link" to={`/artigo/${artigo.slug}`}>Ler matéria <span aria-hidden="true">→</span></Link></div></article>)}</div>{artigos.length === 0 && <p className="empty-panel">Nenhum artigo corresponde à busca.</p>}</section></main>;
+    useEffect(() => definirPagina(1), [consulta, categoria]);
+    useEffect(() => {
+        if (pagina > paginas && paginas > 0) definirPagina(paginas);
+    }, [pagina, paginas]);
+    return <main className="content-width page-stack"><section className="blog-masthead"><div><p className="eyebrow">INFORMAÇÃO, VIVÊNCIA E NEURODIVERSIDADE</p><h1>Histórias para acompanhar.</h1><p>Conteúdo, relatos e ideias para uma vida adulta mais acolhedora.</p></div><label className="search-field"><span className="material-symbols-outlined" aria-hidden="true">search</span><input type="search" aria-label="Buscar no blog" placeholder="Assunto, palavra ou autor" value={consulta} onChange={(evento) => definirConsulta(evento.target.value)} /></label></section><ListaCategorias classe="category-carousel-blog" itens={['Todas', ...categories]} selecionado={categoria} aoSelecionar={setCategory} rotulo="Categorias do blog" contagens={contagensCategorias} />{featured && <section className="editorial-feature"><Link to={`/artigo/${featured.slug}`} className="editorial-feature-image"><img className={!featured.coverImageUrl ? 'logo-placeholder' : ''} src={featured.coverImageUrl || imagensArtigos[0]} alt={`Capa: ${featured.title}`} /></Link><div className="editorial-feature-copy"><span className="editorial-category">{featured.categoryId}</span><p className="eyebrow">EM DESTAQUE</p><h2><Link to={`/artigo/${featured.slug}`}>{featured.title}</Link></h2><p>{featured.summary}</p><Link className="underlined-link" to={`/artigo/${featured.slug}`}>Ler matéria <span aria-hidden="true">→</span></Link></div></section>}<section className="editorial-grid-section"><div className="section-heading"><div><p className="eyebrow">BIBLIOTECA</p><h2>Leituras recentes</h2></div><span>{artigos.length} conteúdos</span></div><div className="editorial-grid">{artigosVisiveis.map((artigo, indice) => <article className="editorial-card" key={artigo.id}><Link to={`/artigo/${artigo.slug}`} className="editorial-card-image"><img className={!artigo.coverImageUrl ? 'logo-placeholder' : ''} src={artigo.coverImageUrl || imagensArtigos[indice % imagensArtigos.length]} alt={`Capa: ${artigo.title}`} /><span className="editorial-category">{artigo.categoryId}</span></Link><div><small>{new Date(artigo.publishedAt).toLocaleDateString('pt-BR')} · Equipe Super TEAM</small><h3><Link to={`/artigo/${artigo.slug}`}>{artigo.title}</Link></h3><p>{artigo.summary}</p><Link className="underlined-link" to={`/artigo/${artigo.slug}`}>Ler matéria <span aria-hidden="true">→</span></Link></div></article>)}</div><Paginacao pagina={pagina} paginas={paginas} aoMudarPagina={definirPagina} rotulo="artigos" />{artigos.length === 0 && <p className="empty-panel">Nenhum artigo corresponde à busca.</p>}</section></main>;
 }
 
 export function PaginaArtigo() {
@@ -124,6 +135,7 @@ export function PaginaComunidade() {
     const podeInteragir = conta?.role === 'MEMBER';
     const [categoria, setCategory] = useState('Todos os tópicos');
     const [consulta, definirConsulta] = useState('');
+    const [pagina, definirPagina] = useState(1);
     const discussionCategories = repository.discussionCategories?.length
         ? repository.discussionCategories : categoriasPadraoDiscussao;
     const discussoesPublicadas = repository.discussions.filter((item) => item.status === 'PUBLISHED');
@@ -137,7 +149,13 @@ export function PaginaComunidade() {
             && `${item.title} ${item.body} ${item.categoryId}`.toLocaleLowerCase('pt-BR').includes(consulta.toLocaleLowerCase('pt-BR')))
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)),
     [repository, categoria, consulta, dataVersion]);
-    return <main className="content-width page-stack">
+    const paginas = Math.ceil(discussoes.length / ITENS_POR_PAGINA);
+    const discussoesVisiveis = discussoes.slice((pagina - 1) * ITENS_POR_PAGINA, pagina * ITENS_POR_PAGINA);
+    useEffect(() => definirPagina(1), [consulta, categoria]);
+    useEffect(() => {
+        if (pagina > paginas && paginas > 0) definirPagina(paginas);
+    }, [pagina, paginas]);
+    const conteudo = <>
         <IntroducaoPagina eyebrow="ESPAÇO DE CONVIVÊNCIA" title="Comunidade & fórum" text="Trocas respeitosas, no seu ritmo. Escolha um tópico ou inicie uma conversa." action={podeInteragir && <Link to="/forum" className="button"><span className="material-symbols-outlined" aria-hidden="true">add</span>Nova discussão</Link>} />
         <AvisoInformativo>Publicações e denúncias são processadas pela API e validadas conforme sua sessão.</AvisoInformativo>
         <div className="community-layout">
@@ -156,7 +174,7 @@ export function PaginaComunidade() {
             </aside>
             <section className="discussion-feed">
                 <div className="feed-tools"><label className="search-field"><span className="material-symbols-outlined" aria-hidden="true">search</span><input aria-label="Buscar discussões" placeholder="Pesquisar conversas" value={consulta} onChange={(evento) => definirConsulta(evento.target.value)} /></label></div>
-                {discussoes.map((item) => {
+                {discussoesVisiveis.map((item) => {
                     const authorName = item.authorName || item.authorId;
                     const isAuthor = Number(item.authorId) === Number(conta?.id);
                     const curtidas = item.reactions?.LIKE || { count: 0, active: false };
@@ -193,10 +211,16 @@ export function PaginaComunidade() {
                         </div>
                     </article>;
                 })}
+                <Paginacao pagina={pagina} paginas={paginas} aoMudarPagina={definirPagina} rotulo="discussões" />
                 {discussoes.length === 0 && <p className="empty-panel">Nenhuma discussão encontrada nessa categoria.</p>}
             </section>
         </div>
+    </>;
+    if (conta?.role === 'ADMIN') return <main className="admin-layout">
+        <BarraLateralAdministrativa modo="comunidade" />
+        <section className="admin-content"><div className="content-width page-stack">{conteudo}</div></section>
     </main>;
+    return <main className="content-width page-stack">{conteudo}</main>;
 }
 
 export function PaginaForum() {
@@ -420,8 +444,8 @@ export function PaginaEventos() {
     const { account: conta, repository, inscreverEvento, cancelarInscricaoEvento, marcarNotificacoesEventosLidas } = usarControladorSite();
     const [consulta, setConsulta] = useState('');
     const [categoria, setCategory] = useState('Todas');
-    const [limiteEventos, setLimiteEventos] = useState(8);
-    const [limiteGravacoes, setLimiteGravacoes] = useState(8);
+    const [paginaEventos, definirPaginaEventos] = useState(1);
+    const [paginaGravacoes, definirPaginaGravacoes] = useState(1);
     const upcoming = repository.events.filter((evento) => evento.status === 'PUBLISHED' && new Date(evento.startsAt) > new Date());
     const categoriasEvento = repository.eventCategories || [];
     const correspondeCategoria = (evento) => categoria === 'Todas' || evento.categoryId === categoria;
@@ -430,6 +454,10 @@ export function PaginaEventos() {
         .includes(consulta.trim().toLocaleLowerCase('pt-BR'));
     const eventosFiltrados = upcoming.filter((evento) => correspondeCategoria(evento) && correspondemBusca(evento));
     const recordings = repository.events.filter((evento) => evento.status === 'COMPLETED' && evento.recordingUrl && correspondeCategoria(evento) && correspondemBusca(evento));
+    const paginasEventos = Math.ceil(eventosFiltrados.length / EVENTOS_POR_PAGINA);
+    const paginasGravacoes = Math.ceil(recordings.length / EVENTOS_POR_PAGINA);
+    const eventosVisiveis = eventosFiltrados.slice((paginaEventos - 1) * EVENTOS_POR_PAGINA, paginaEventos * EVENTOS_POR_PAGINA);
+    const gravacoesVisiveis = recordings.slice((paginaGravacoes - 1) * EVENTOS_POR_PAGINA, paginaGravacoes * EVENTOS_POR_PAGINA);
     const contagensCategorias = Object.fromEntries([
         ['Todas', upcoming.length],
         ...categoriasEvento.map((nome) => [nome, upcoming.filter((evento) => evento.categoryId === nome).length])
@@ -438,12 +466,20 @@ export function PaginaEventos() {
     useEffect(() => {
         if (conta?.role === 'MEMBER') marcarNotificacoesEventosLidas();
     }, [conta?.id, conta?.role]);
+    useEffect(() => {
+        definirPaginaEventos(1);
+        definirPaginaGravacoes(1);
+    }, [consulta, categoria]);
+    useEffect(() => {
+        if (paginaEventos > paginasEventos && paginasEventos > 0) definirPaginaEventos(paginasEventos);
+        if (paginaGravacoes > paginasGravacoes && paginasGravacoes > 0) definirPaginaGravacoes(paginasGravacoes);
+    }, [paginaEventos, paginasEventos, paginaGravacoes, paginasGravacoes]);
     return <main className="content-width page-stack">
         <IntroducaoPagina eyebrow="APRENDIZADO E CONVIVÊNCIA" title="Encontros e eventos" text="Momentos de troca, informação e presença da comunidade." action={isAdmin && <Link className="button" to="/admin?aba=Eventos">Gerenciar eventos</Link>} />
         {isAdmin && <AvisoInformativo>Visualização administrativa dos eventos públicos. Inscrições e interações ficam disponíveis para membros.</AvisoInformativo>}
-        <div className="event-category-browser"><p className="eyebrow">EXPLORAR POR CATEGORIA</p><ListaCategorias itens={['Todas', ...categoriasEvento]} selecionado={categoria} aoSelecionar={setCategory} rotulo="Categorias de eventos" contagens={contagensCategorias} rotuloContagem="eventos" /></div>
-        <label className="search-field event-search"><span className="material-symbols-outlined" aria-hidden="true">search</span><input type="search" aria-label="Pesquisar eventos" placeholder="Buscar por nome, local ou formato" value={consulta} onChange={(evento) => { setConsulta(evento.target.value); setLimiteEventos(8); setLimiteGravacoes(8); }} /></label>
-        <section className="event-grid">{eventosFiltrados.slice(0, limiteEventos).map((evento, indice) => {
+        <div className="event-category-browser"><p className="eyebrow">EXPLORAR POR CATEGORIA</p><ListaCategorias itens={['Todas', ...categoriasEvento]} selecionado={categoria} aoSelecionar={setCategory} rotulo="Categorias de eventos" contagens={contagensCategorias} rotuloContagem="eventos" mostrarPesquisa /></div>
+        <label className="search-field event-search"><span className="material-symbols-outlined" aria-hidden="true">search</span><input type="search" aria-label="Pesquisar eventos" placeholder="Buscar por nome, local ou formato" value={consulta} onChange={(evento) => setConsulta(evento.target.value)} /></label>
+        <section className="event-grid">{eventosVisiveis.map((evento, indice) => {
             const registration = evento.registrations.find((item) => Number(item.accountId) === Number(conta?.id) && item.status !== 'CANCELLED');
             return <article className="event-card" key={evento.id}>
                 <div className={`event-art event-art-${indice + 1}`}><span className="material-symbols-outlined" aria-hidden="true">{indice === 0 ? 'groups' : indice === 1 ? 'psychology' : 'diversity_3'}</span><span>ENCONTRO</span></div>
@@ -463,9 +499,9 @@ export function PaginaEventos() {
                 </div>
             </article>;
         })}</section>
-        {eventosFiltrados.length > limiteEventos && <button className="category-show-more" type="button" onClick={() => setLimiteEventos((atual) => atual + 8)}>Mostrar mais eventos ({eventosFiltrados.length - limiteEventos})</button>}
+        <Paginacao pagina={paginaEventos} paginas={paginasEventos} aoMudarPagina={definirPaginaEventos} rotulo="eventos" />
         {eventosFiltrados.length === 0 && <p className="empty-panel">{upcoming.length ? 'Nenhum evento corresponde à busca.' : 'Não há encontros agendados no momento.'}</p>}
-        <section className="recordings-section"><p className="eyebrow">ACERVO</p><h2>Conteúdos anteriores</h2><div className="recordings-row">{recordings.slice(0, limiteGravacoes).map((evento) => <article key={evento.id}><span className="material-symbols-outlined" aria-hidden="true">play_circle</span><small>{evento.categoryId}</small><h3>{evento.title}</h3><small>{new Date(evento.startsAt).toLocaleDateString('pt-BR')}</small><a className="underlined-link" href={evento.recordingUrl} target="_blank" rel="noreferrer">Assistir gravação <span aria-hidden="true">→</span></a></article>)}</div>{recordings.length > limiteGravacoes && <button className="category-show-more" type="button" onClick={() => setLimiteGravacoes((atual) => atual + 8)}>Mostrar mais gravações ({recordings.length - limiteGravacoes})</button>}{recordings.length === 0 && <p className="empty-panel">Gravações serão disponibilizadas quando houver encontros concluídos.</p>}</section>
+        <section className="recordings-section"><p className="eyebrow">ACERVO</p><h2>Conteúdos anteriores</h2><div className="recordings-row">{gravacoesVisiveis.map((evento) => <article key={evento.id}><span className="material-symbols-outlined" aria-hidden="true">play_circle</span><small>{evento.categoryId}</small><h3>{evento.title}</h3><small>{new Date(evento.startsAt).toLocaleDateString('pt-BR')}</small><a className="underlined-link" href={evento.recordingUrl} target="_blank" rel="noreferrer">Assistir gravação <span aria-hidden="true">→</span></a></article>)}</div><Paginacao pagina={paginaGravacoes} paginas={paginasGravacoes} aoMudarPagina={definirPaginaGravacoes} rotulo="gravações" />{recordings.length === 0 && <p className="empty-panel">Gravações serão disponibilizadas quando houver encontros concluídos.</p>}</section>
     </main>;
 }
 
